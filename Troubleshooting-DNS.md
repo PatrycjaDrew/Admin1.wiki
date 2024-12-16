@@ -10,40 +10,74 @@
 
 Cela veux dire que l'ordinateur n'arrive pas à trouver l'adresse Ip de www.google.com
 
-* Lorsque j'essaie de faire des pings vers les autres machines du réseau, ça ne fonctionne pas, le réseau n'est pas joignable : 
-
-<img width="588" alt="Capture d’écran 2024-12-15 à 23 45 47" src="https://github.com/user-attachments/assets/c519adaf-26ff-4290-9ef9-7744855163e0" />
 
 * Lorsque je fais un `links` vers google, cela ne me donne aucun résulat : 
 
-<img width="468" alt="Capture d’écran 2024-12-15 à 23 50 06" src="https://github.com/user-attachments/assets/989efffa-7077-4804-9dd6-f6a3219ce662" />
-<img width="678" alt="Capture d’écran 2024-12-15 à 23 49 38" src="https://github.com/user-attachments/assets/e0dc9cfa-2c1c-4520-be51-cf0749c1d5a9" />
+<img width="510" alt="Capture d’écran 2024-12-16 à 11 07 04" src="https://github.com/user-attachments/assets/bb159532-b91c-4f5b-bda5-4157aa3a1b73" />
 
-* Lorsque je fais un `ifconfig` dans l'output de la commande on peut voir que la machine n'a aucune adresse ip ce qui peut expliquer les messages précedant disant que le réseau n'est pas joignable:
+* Losque j'essaye de faire les même commande pour la page `www.woodytoys.lab` cela me donne également aucun résulat : 
 
-<img width="669" alt="Capture d’écran 2024-12-15 à 23 56 46" src="https://github.com/user-attachments/assets/297ad1ea-d30e-4ed4-aa56-d81a8c4599a0" />
 
+<img width="615" alt="Capture d’écran 2024-12-16 à 11 26 49" src="https://github.com/user-attachments/assets/0c391a50-0f93-4311-939f-27d26c2de449" />
 
 
 ## Collecte des symptômes
+
+
+Afin de résoudre ce problème, on va devoir faire une série de vérification sur différentes machines:
+
+### Sur la machien 'direction'
+
+* Tout d'abord, on va essayer de se connecter à google.com via le serveur DNS (qui se trouve sur le résolver), pour cela il faut faire la commande suivante : `dig @192.168.0.2 www.google.com` et elle donne ce résultat:
+
+<img width="764" alt="Capture d’écran 2024-12-16 à 11 34 47" src="https://github.com/user-attachments/assets/317e03a1-332c-46ae-b32d-43792bbf2d4d" />
+
+
+Via le résultat de cette commande on peut voir que le DNS refuse de faire la requête pour accéder à www.google.com. Cela peut être du à une mauvaise configuration du résoleveur.
+
+* Si maintenant j'essaye de passer par un DNS public comme `8.8.8.8` voici le résultat de la commande `dig @8.8.8.8 www.google.com` : 
+
+<img width="722" alt="image" src="https://github.com/user-attachments/assets/8bff262c-e432-446d-8ece-03e331d77325" />
+
+La commande a fonctionnée, le résulat de la commande nous donne les adresses ip de www.google.com. Nous allons donc maintenant essayer de pinger une des adresse ip ressu pour google.com, prenons la première adresse `173.194.76.105`: 
+
+<img width="722" alt="Capture d’écran 2024-12-16 à 11 59 04" src="https://github.com/user-attachments/assets/d526dece-6161-41a8-ab2f-2e3bc3afb21f" />
+
+On peut voir que tout fonctionne bien. Le problème viens donc de notre DNS qui ne transforme pas les nom en adresses IP. 
+
+* Lorsqu'on capture une trace Wireshark en faisant le ping vers www.google.com on obtient ça : 
+<img width="798" alt="image" src="https://github.com/user-attachments/assets/5be1fa38-f1da-4ad7-a5cd-2597c7aba0d3" />
+
+On peut donc voir que le DNS qui se trouve sur la machine 192.168.0.2 (qui est le résolveur) fonctionne mais refuse de traiter la requête. 
+
+
+
+
+
 Quels outils d'investigation sont intéressants dans cette situation ? Pour chacun d'eux : 
 
 
 
-## Nommez-le
-Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres 
-Donnez un screenshot de l'output obtenu 
-Indiquez ce que vous déduisez de cet output
-Liste des outils : Wireshark, ping, traceroute, ip a, dig/nslookup, netstat, affichage de fichiers systèmes, affichage de logs, nmap, ... 
-
-
 
 ## Description du problème 
-Où se trouve l'erreur?   
-Quel est le lien entre les symptômes et cette erreur? 
 
+Sur la machine `resolveur` dans le fichier `/etc/bind/named.conf` on peut voir que le fichier a été mal configuré. On peut voir que ce sont les machines qui se trouvent dans le réseaux 192.168.1.0/24 qui peuvent faire des requêtes récursives sur le DNS alors que les machines de notre réseau se trouvent dans le réseau 192.168.0.0/24. Il étais donc effectivement impossible pour les machines `direction` et `atelier` de se connecter à internet.
+
+<img width="798" alt="image" src="https://github.com/user-attachments/assets/47e15299-66ad-46b1-a5f6-d46dcdf64e36" />
 
 
 ## Proposition de solution 
-Que faire pour régler le problème? 
-Comment valider que le problème est effectivement résolu? Donnez les commandes à utiliser et prouver que le bug est résolu en montrant l'output obtenu. 
+
+Pour régler le problème et permettre à toutes les machines du réseau à se connecter à internet il suffit de modifier le fichier `/etc/bind/named.conf` qui se trouve sur le `resolver` en utilisant la commande nano named.conf et de faire : 
+
+allow-recursion {192.168.0.0/24; 127.0.0.1/32;};
+
+En faisant maintenant un `ping www.google.com` on peut voir que ça fonctionne et le problèmes avec le DNS à été résolu.
+
+<img width="856" alt="image" src="https://github.com/user-attachments/assets/f2bbd530-d5fc-488e-a7c6-50457b374685" />
+
+Le ping fonctionne également avec www.woodytoys.lab : 
+
+<img width="856" alt="image" src="https://github.com/user-attachments/assets/9fdb12b7-8da7-451b-b305-1101198ef837" />
+
+
