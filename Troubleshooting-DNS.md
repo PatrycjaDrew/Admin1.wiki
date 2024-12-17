@@ -81,7 +81,7 @@ Le ping fonctionne également avec www.woodytoys.lab :
 
 ## Identification du problème
 
-* Lorsque je fais un `ping www.google.com` tous fonctionne correctement : 
+* Lorsque je fais un `ping www.google.com` tout fonctionne correctement : 
 
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/06d01991-240b-4adb-924b-829170f9c1b3" />
 
@@ -90,7 +90,7 @@ Alors que lorsque je fais un `ping www.woodytoys.lab` ça ne fonctionne pas :
 
 <img width="850" alt="image" src="https://github.com/user-attachments/assets/eab9a91f-b6e1-4e05-bd13-97385d3d1673" />
 
-Le problème viens donc du réseau local.
+Le problème semble donc venir du réseau local.
 
 ## Collecte des symptômes
 
@@ -105,9 +105,9 @@ Le problème viens donc du réseau local.
 <img width="1216" alt="image" src="https://github.com/user-attachments/assets/712f359e-ad1d-415d-ac34-145d87b5f42b" />
 
 
-### Sur la machine SOA
+### Sur la machine 'SOA'
 
-Lorsque je fais un `dig www.woodytoys.lab` sur le SOA, ça fonctionne, j'obtiens une adresse ip pour `www.woodytoys.lab` : 
+Lorsque je fais un `dig www.woodytoys.lab` sur le SOA, ça fonctionne, j'obtiens une adresse Ip pour `www.woodytoys.lab` : 
 
 <img width="1127" alt="image" src="https://github.com/user-attachments/assets/8c4a236a-d391-42c0-bf05-5cbfaa91503b" />
 
@@ -119,7 +119,7 @@ Le problème viens donc probablement de la configuration du SOA.
 ## Description du problème 
 
 
-Sur la machine `soa` dans le fichier `/etc/bind/named.conf` on peut voir que le fichier a été mal configuré. On peut voir que le listen-on est configuré à 127.0.0.1 ce qui veux dire que les autres machines du réseau ne peuvent pas se connecter au DNS : 
+Sur la machine `SOA` dans le fichier `/etc/bind/named.conf` on peut voir que le fichier a été mal configuré. On peut voir que le **listen-on** est configuré à **127.0.0.1** qui est une adresse locale, ce qui veux dire que les autres machines du réseau ne peuvent pas se connecter au DNS : 
 
 
 <img width="789" alt="image" src="https://github.com/user-attachments/assets/f1a07ff7-2f44-44df-b2bf-021102ba6c89" />
@@ -127,7 +127,7 @@ Sur la machine `soa` dans le fichier `/etc/bind/named.conf` on peut voir que le 
 
 ## Proposition de solution 
 
-Pour régler le problème et permettre à toutes les machines du réseau de se connecter à `www.woodytoys.lab` il suffit de modifier le fichier `/etc/bind/named.conf` qui se trouve sur le `SOA` en utilisant la commande **nano named.conf** et de faire : 
+Pour régler le problème et permettre à toutes les machines du réseau de se connecter à `www.woodytoys.lab` il suffit de modifier le fichier `/etc/bind/named.conf` qui se trouve sur la machine `SOA` en utilisant la commande **nano named.conf** et de modifier **listen-on** : 
 
 <img width="789" alt="image" src="https://github.com/user-attachments/assets/711043c2-3b57-471b-ae4b-baef9e89d35f" />
 
@@ -138,7 +138,7 @@ Il faut ensuite redémarrer la machine **SOA** et relancer `named` sur la machin
 <img width="789" alt="image" src="https://github.com/user-attachments/assets/751ab238-4886-46f2-bec4-c46f469350ab" />
 
 
-Et les pings vers `www.google.com` fonctionnent encore : 
+Et on peut aussi voir que les pings vers `www.google.com` fonctionnent encore : 
 
 <img width="789" alt="image" src="https://github.com/user-attachments/assets/ff62c0f8-e021-4269-bf8e-079b0c5e4185" />
 
@@ -149,4 +149,5 @@ Et les pings vers `www.google.com` fonctionnent encore :
 
 
 ## Identification du problème
+
 
