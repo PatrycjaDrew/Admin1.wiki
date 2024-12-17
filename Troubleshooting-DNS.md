@@ -81,49 +81,72 @@ Le ping fonctionne également avec www.woodytoys.lab :
 
 ## Identification du problème
 
-* Lorsque j'essaie de faire un ping vers `google.com` depuis `direction` et depuis `atelier` tous fonctionne correctement : 
+* Lorsque je fais un `ping www.google.com` tous fonctionne correctement : 
 
-<img width="856" alt="image" src="https://github.com/user-attachments/assets/ede2ecc3-2070-4eec-960d-608eeab5444d" />
-
-Par contre lorsque je fais un ping vers `www.woodytoys.lab` cela ne fonctionne pas : 
-
-<img width="856" alt="image" src="https://github.com/user-attachments/assets/6ad80b51-4850-422b-8b3c-644743175039" />
-
-* Lorsque je fais un `dig www.woodytoys.lab`, le résultat de la commande m'indique que `www.woodytoys.lab` n'existe pas : 
-
-<img width="1004" alt="image" src="https://github.com/user-attachments/assets/5a8e06a1-7d72-4f3a-be78-d782e1c06998" />
-
-* Lorsque je fais un dig en passant par le `SOA`, je remarque des messages de `connection refusée` : 
-
-<img width="800" alt="image" src="https://github.com/user-attachments/assets/72d41b13-88a3-4b7b-9e40-ad45c4fde8db" />
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/06d01991-240b-4adb-924b-829170f9c1b3" />
 
 
+Alors que lorsque je fais un `ping www.woodytoys.lab` ça ne fonctionne pas : 
 
+<img width="850" alt="image" src="https://github.com/user-attachments/assets/eab9a91f-b6e1-4e05-bd13-97385d3d1673" />
+
+Le problème viens donc du réseau local.
 
 ## Collecte des symptômes
 
+### Sur la machine 'direction'
 
-Sur la machine SOA, avec la commande `netstat -nltpu` nous permet de voir que le serveur DNS écoute uniquement sur l'adresse `127.0.0.1` c'est à dire lui même. 
+* Lorsque je fais un `dig @192.168.0.2 www.woodytoys.lab` donc en passant par le **resolver**, cela ne fonctionne pas car je ne reçois aucune adresse ip pour www.woodytoys.lab : 
 
-<img width="800" alt="image" src="https://github.com/user-attachments/assets/217e7ac7-5f8f-4696-b68a-3b0c78b666e5" />
+<img width="1216" alt="image" src="https://github.com/user-attachments/assets/40db4b8f-f6c1-4784-97e0-37a9ebf19c0d" />
 
+* Lorsque je fais un `dig @192.168.0.3 www.woodytoys.lab` donc en passant par le **SOA**, cela ne fonctionne toujours pas, mais le message est différent, il me dit que la connexion a été refusée : 
+
+<img width="1216" alt="image" src="https://github.com/user-attachments/assets/712f359e-ad1d-415d-ac34-145d87b5f42b" />
+
+
+### Sur la machine SOA
+
+Lorsque je fais un `dig www.woodytoys.lab` sur le SOA, ça fonctionne, j'obtiens une adresse ip pour `www.woodytoys.lab` : 
+
+<img width="1127" alt="image" src="https://github.com/user-attachments/assets/8c4a236a-d391-42c0-bf05-5cbfaa91503b" />
+
+* **SERVER: 127.0.0.1#53(127.0.0.1) (UDP)** : cette information que me retourne le `dig www.woodytoys.lab` m'informe que la machine correspondant à www.woodytoys.lab est accessible qu'en local.
+
+Le problème viens donc probablement de la configuration du SOA.
 
 
 ## Description du problème 
 
 
-Dans le SOA, dans le fichier `/etc/bind/named.conf` on peut voir que la configuration pour le `listen-on` a mal été configuré. Le listen-on est ici configuré pour n'écouter que l'adresse 127.0.0.1 et ne permet à aucune autre machine du réseau à se connecter au DNS.
+Sur la machine `soa` dans le fichier `/etc/bind/named.conf` on peut voir que le fichier a été mal configuré. On peut voir que le listen-on est configuré à 127.0.0.1 ce qui veux dire que les autres machines du réseau ne peuvent pas se connecter au DNS : 
 
-<img width="800" alt="image" src="https://github.com/user-attachments/assets/5f852060-f613-4025-a763-d145a92318e5" />
+
+<img width="789" alt="image" src="https://github.com/user-attachments/assets/f1a07ff7-2f44-44df-b2bf-021102ba6c89" />
 
 
 ## Proposition de solution 
 
+Pour régler le problème et permettre à toutes les machines du réseau de se connecter à `www.woodytoys.lab` il suffit de modifier le fichier `/etc/bind/named.conf` qui se trouve sur le `SOA` en utilisant la commande **nano named.conf** et de faire : 
 
-Pour résoudre ce problème, il faut se rendre sur la machine `SOA` dans le fichier `/etc/bind/named.conf` et mettre le **listen-on** à : 
-
-* **listen-on { any; };**
+<img width="789" alt="image" src="https://github.com/user-attachments/assets/711043c2-3b57-471b-ae4b-baef9e89d35f" />
 
 Il faut ensuite redémarrer la machine **SOA** et relancer `named` sur la machine pour que les modifications soient appliquées.
 
+* Maintenant lorsque on fait un `ping www.woodytoys.lab` depuis la machine `direction` ça fonctionne : 
+
+<img width="789" alt="image" src="https://github.com/user-attachments/assets/751ab238-4886-46f2-bec4-c46f469350ab" />
+
+
+Et les pings vers `www.google.com` fonctionnent encore : 
+
+<img width="789" alt="image" src="https://github.com/user-attachments/assets/ff62c0f8-e021-4269-bf8e-079b0c5e4185" />
+
+
+
+
+# **Situation 3**
+
+
+## Identification du problème
 
