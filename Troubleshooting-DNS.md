@@ -150,4 +150,12 @@ Et on peut aussi voir que les pings vers `www.google.com` fonctionnent encore :
 
 ## Identification du problème
 
+* Lorsque je fais un `ping www.google.com` tout fonctionne correctement : 
 
+<img width="802" alt="image" src="https://github.com/user-attachments/assets/0aa96e37-dd00-41bb-9776-370d793fec7d" />
+
+Alors que lorsque je fais un `ping www.woodytoys.lab` ça ne fonctionne pas : 
+
+<img width="802" alt="image" src="https://github.com/user-attachments/assets/c897e0f5-4eb2-41e1-85e4-8bf27cabf0a8" />
+
+Comme dans la situation 2, le problème semble donc venir du réseau local.
