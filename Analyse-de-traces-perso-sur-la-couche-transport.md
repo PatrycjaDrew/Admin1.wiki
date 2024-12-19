@@ -67,3 +67,31 @@ On peut voir la fermeture de la connexion TCP sur les trames **12 à 15** :
 
 
 # Analyse d'une trace UDP
+
+UDP est un protocole qui permet de communiquer entre deux machines mais ce protocole ne garantit pas que les données seront livrées dans l'ordre, au complet et sans erreurs. UDP est plus rapide que TCP car il ne doit pas établir des connexions et il n'utilise pas de message `ACK`, UDP est donc plus rapide mais moins fiable.
+
+Voici une trace UDP : 
+
+<img width="1317" alt="image" src="https://github.com/user-attachments/assets/c7f6884f-5af6-497e-9026-1a34da28122f" />
+
+Cet échange se fait entre mon ordinateur et Youtube lorsque je lance une vidéo de chat. Les échanges sont fait avec UDP car perdre quelques images lors du visionnage d'une vidéo n'est pas très grave. Le plus important, lors d'une transmission de vidéo c'est que la transmission soit rapide et fluide.
+
+## Les champs d'une trame UDP
+
+
+Prenons par exemple la trame 45 et regardons son en-tête:
+
+<img width="645" alt="image" src="https://github.com/user-attachments/assets/3b815512-09df-46d5-b444-2cf730ac2358" />
+
+On peut voir qu'il y a différents champs dans l'en-tête de ce protocole : 
+
+* **Le port source :** il est utilisé par la machine qui envoie les données. Ce numéro de port permet de pouvoir identifier l'application qui est en train d'envoyer les données. Dans l'image ci-dessus, on peut voir que le **port source = 58299**, cela veux dire que c'est ce port **58299** qui est utilisé pour envoyer des données.
+
+* **Le port de destination :** c'est le numéro du port sur lequelle les données seront reçues. Ici, **port destination = 443** , ce port est donc utilisé par le protocole HTTPS.
+
+* **La longueur :** c'est la taille totale du segment UDP, cette taille inclu l'en-tête UDP et les données. Dans notre trame, **longueur = 45**.
+
+* **Le checksum :** c'est une somme qui permet de vérifier que les données n'ont pas été corrompues lors de la transmission. Ici **Checksum = 0x3a67**.
+
+
+
