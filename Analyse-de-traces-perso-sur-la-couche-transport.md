@@ -35,7 +35,7 @@ Sur les trames de **8 à 11**, on peut voir l'échange de données entre les deu
 <img width="1034" alt="image" src="https://github.com/user-attachments/assets/d2ea2bd7-c2d0-4b68-a274-298aad79affb" />
 <img width="1065" alt="image" src="https://github.com/user-attachments/assets/76cc9b8a-5a57-46ba-a067-35bf1806e591" />
 
-Le protocole HTTP est utilisé ici car avec TCP car pour une page web il est important de garantir une transmission des données sans pertes ni erreurs et TCP est un protocole fiable et qui garantis que tous les paquets seront bien transmit.
+Le protocole HTTP est utilisé ici car pour une page web il est important de garantir une transmission des données sans pertes ni erreurs et TCP est un protocole fiable et qui garantit que tous les paquets seront bien transmit.
 
 
 * On peut voir dans le contenu de la trame 8, que les données transmisent ont une taille de 618 bits : 
