@@ -101,7 +101,94 @@ On peut voir que c'est bien la bonne page qui est affichée :
 Tout fonctionne correctement maintenant.
 
 
+
+
 # Situation 2
 
 ## Identification du problème
+
+* Sur la machine 'direction', lorsque je fais un `links http://blog.woodytoys.lab` tout s'affiche correctement : 
+
+<img width="486" alt="image" src="https://github.com/user-attachments/assets/bf2a43ed-5a0b-4d11-87a4-accda23ac2f1" />
+
+
+<img width="809" alt="image" src="https://github.com/user-attachments/assets/327bed9b-642f-4cbf-861e-c85754e1536a" />
+
+
+
+* Alors que lorsque je fais la même commande mais pour `www.woodytoys.lab`, on m'indique que la page n'a pas été trouvée : 
+
+<img width="486" alt="image" src="https://github.com/user-attachments/assets/961dbfee-26e1-4832-8c3c-ef2d704b59ab" />
+
+<img width="815" alt="image" src="https://github.com/user-attachments/assets/211c17f0-4b93-460a-8c85-a947919dd8cd" />
+
+
+## Collecte des symptômes
+
+
+### Sur la machine 'direction':
+
+* Voici une trace wireshark d'un `links http://www.woodytoys.lab` : 
+
+<img width="1111" alt="image" src="https://github.com/user-attachments/assets/f8ef966e-bbae-4d9e-a053-b1b801c37fc0" />
+
+On peut directement voir qu'il y a un problème car on peut voir que la machine 192.168.0.4 qui est la machine '**www**' renvoi un message **'not found'** 
+
+<img width="1111" alt="image" src="https://github.com/user-attachments/assets/01cb0a63-869c-46c6-a5f0-bc280249b9d1" />
+
+
+On peut donc voir à l'aide de Wireshark que la demande a bien été reçue, mais que le serveur n'a pas réussi à trouver `www.woodytoys.lab`
+
+
+* Lorsque je fais un **links** sur `www.woodytoys.lab` en précisant que je souhaite afficher **l'index**, je remarque que la page est affichée correctement : 
+<img width="588" alt="image" src="https://github.com/user-attachments/assets/8bab565c-a718-427f-a992-7124946680e3" />
+
+<img width="812" alt="image" src="https://github.com/user-attachments/assets/981fe9e3-6049-4a6d-a2f3-afb2dfc7d89a" />
+
+### Sur la machine 'www':
+
+* Je vais maintenant me rendre sur la machine 'www' et faire un `apache2ctl -S` pour vérifier la configuration : 
+
+<img width="1014" alt="image" src="https://github.com/user-attachments/assets/357e6c42-97e6-4f2b-8033-f94ccc897752" />
+
+
+Mais tous me semble normal.
+
+* Je vais donc vérifier le contenu du fichier `/etc/apache2/sites-available/www-woodytoys-lab.conf` afin de voir si il n'y aurait pas une erreur quelque part : 
+
+<img width="1055" alt="image" src="https://github.com/user-attachments/assets/6cdceac8-b9ef-4de4-a086-d91ace5da180" />
+
+La configuration semble correcte, mais le problème pourrait venir de `DirectoryIndex home.html` étant donné que c'est ce fichier qui sera lancé lorsqu'on accède à la page `www.woodytoys.lab`. Ce qui me fait dire aussi que le problème pourrait venir de ce fichier **home.html**, c'est que j'ai réussi à aficher la page `www.woodytoys.lab/index.html` sans problème. Pour vérifier si le problème vient du fichier `home.html` on va se rendre dans le dossier `/var/www/html/www`, c'est l'endroit où se trouvent toutes les pages html de la page `www.woodytoys.lab` : 
+
+<img width="1055" alt="image" src="https://github.com/user-attachments/assets/622f38f5-9fa9-48ad-a73f-83a3548c499b" />
+
+Comme on peut le voir ici, le fichier `home.html` n'existe pas. 
+
+
+## Description du problème 
+
+La raison pour laquelle rien ne s'affiche lorsque l'on essaie d'accéder à `www.woodytoys.lab` c'est que le fichier `home.html` n'existe pas. `DirectoryIndex` permet d'indiquer quelle page sera afichée par défaut si aucune page spécifique n'a été demandée. Et donc, vu que le fichier `home.html` n'existe pas, à chaque tentative pour accéder à `www.woodytoys.lab`, ça échouera. 
+
+<img width="1055" alt="image" src="https://github.com/user-attachments/assets/2184c3df-c2ad-4f14-bec7-544dc57121d7" />
+
+
+## Proposition de solution 
+
+
+Pour résoudre ce problème, il suffit de modifier `DirectoryIndex home.html` en `DirectoryIndex index.html` car le fichier `index.html` existe.
+
+<img width="803" alt="image" src="https://github.com/user-attachments/assets/201ec68d-6a18-4117-9b3f-ae2142fc9c81" />
+
+Il faut ensuite redémarrer le service **apache** sur la machine "www" pour que les modifications soient appliquées.
+
+* On peut maintenant vérifier que tout fonctionne correctement. Je vais donc faire un `links http://www.woodytoys.lab` et voici le résultat : 
+
+<img width="484" alt="image" src="https://github.com/user-attachments/assets/ce7664c2-5137-4a25-babb-7e19e3ff7a04" />
+
+
+<img width="814" alt="image" src="https://github.com/user-attachments/assets/92d045d1-6385-4428-8219-901806022673" />
+
+
+
+On peut donc voir que tous fonctionne bien.
 
