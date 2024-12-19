@@ -19,7 +19,7 @@ Sur les trames **5**, **6** et **7** on peut voir que l'ouverture de la connexio
 
 1. **Trame 5 [SYN] :** La machine `172.16.75.143` souhaite établir une connexion avec la machine `142.190.62.39`. Pour faire cela, elle va lui envoyer un `SYN` et un numéro de séquence initial de `Seq = 0`. 
 
-2. **Trame 6 [SYN-ACK] :** Ensuite la machine `142.190.62.39` répond à la demande de connexion en envoyant un `SYN-ACK`. `SYN-ACK` permet de : accuset la réception du **SYN** envoyé dans la **trame 5** et il demande une connexion TCP dans l'autre sens. Ce `SYN-ACK` sera envoyé avec un `Seq=0` et `Ack=1`. 
+2. **Trame 6 [SYN-ACK] :** Ensuite la machine `142.190.62.39` répond à la demande de connexion en envoyant un `SYN-ACK`. `SYN-ACK` permet de confirmer la réception du **SYN** envoyé dans la **trame 5** et il demande également d'établir une connexion TCP dans l'autre sens. Ce `SYN-ACK` sera envoyé avec un `Seq=0` et `Ack=1`. 
 
 3. **Trame 7 [ACK] :** Et pour finir, la machine `172.16.75.143 va confirmer également la réception du `SYN-ACK` et l'ouverture d'une connexion dans l'autre sens en envoyant un `ACK` à la machine `142.190.62.39`. Ce `ACK` sera envoyé avec un `Seq=1` et `Ack=1`. 
 
